@@ -1,0 +1,67 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: lesson14_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - lesson14_postgres:/var/lib/postgresql/data
+    deploy:
+      resources:
+        limits:
+          memory: 256m
+
+  redis:
+    image: redis:7-alpine
+    container_name: lesson14_redis
+    restart: unless-stopped
+    command: redis-server --maxmemory 64mb --maxmemory-policy allkeys-lru
+    deploy:
+      resources:
+        limits:
+          memory: 80m
+
+  web:
+    build: .
+    container_name: lesson14_web
+    restart: unless-stopped
+    volumes:
+      - lesson14_media:/app/media
+      - lesson14_static:/app/staticfiles
+    env_file: .env
+    depends_on:
+      - db
+      - redis
+    deploy:
+      resources:
+        limits:
+          memory: 512m
+
+  nginx:
+    image: nginx:alpine
+    container_name: lesson14_nginx
+    restart: unless-stopped
+    ports:
+      - "8014:80"   # порт 8014 чтобы не конфликтовать с другими проектами
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf
+      - lesson14_media:/app/media
+      - lesson14_static:/app/staticfiles
+    depends_on:
+      - web
+    deploy:
+      resources:
+        limits:
+          memory: 64m
+
+volumes:
+  lesson14_postgres:
+  lesson14_media:
+  lesson14_static:
+
+networks:
+  default:
+    name: lesson14_network

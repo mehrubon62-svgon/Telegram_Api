@@ -1,0 +1,11 @@
+Django>=5.1,<6.1
+psycopg2-binary>=2.9
+djangorestframework>=3.15
+djangorestframework-simplejwt>=5.3
+drf-nested-routers>=0.94
+celery>=5.4
+redis>=5.0
+django-celery-results>=2.5
+Pillow>=10.0
+drf-yasg>=1.21
+gunicorn>=21.2
